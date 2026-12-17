@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vee24 tools</title>
+<meta name="description" content="Reports and utilities that run in your browser.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#191919,#eceef1);--ink2:light-dark(#5c6570,#a3abb5);--rule:light-dark(#e3e6ea,#2b3036);--panel:light-dark(#f4f6f8,#1b1f24);--blue:#257de0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{border-bottom:3px solid var(--ink);padding-bottom:16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600;color:var(--ink2);margin:32px 0 12px}
+p{margin:0}
+.sub{color:var(--ink2);font-size:16px;margin-top:6px}
+input{font:inherit;font-size:16px;min-height:44px;width:min(320px,100%);padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid transparent;border-radius:12px;padding:18px 20px}
+a.card:hover{border-color:var(--blue)}
+a.card h3{margin:0 0 6px;font-size:18px;font-weight:600;color:var(--blue)}
+a.card p{font-size:15px;color:var(--ink2)}
+.note{margin-top:40px;font-size:14px;color:var(--ink2)}
+#msg{margin-top:24px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <div>
+      <h1>Vee24 tools</h1>
+      <p class="sub">Reports and utilities that run in your browser. Data you load stays on your computer.</p>
+    </div>
+    <input id="q" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off">
+  </header>
+  <div id="list"></div>
+  <p id="msg" aria-live="polite">Loading tools…</p>
+  <p class="note">Each tool is a single page. Nothing you upload or paste is sent anywhere.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tools=[];
+function show(){
+  const q=$('q').value.trim().toLowerCase();
+  const hit=tools.filter(t=>!q||(t.title+' '+t.description+' '+t.category).toLowerCase().includes(q));
+  const cats=[...new Set(hit.map(t=>t.category))];
+  $('list').innerHTML=cats.map(c=>'<h2>'+esc(c)+'</h2><div class="grid">'+hit.filter(t=>t.category===c).map(t=>
+    '<a class="card" href="'+esc(t.path)+'"><h3>'+esc(t.title)+'</h3><p>'+esc(t.description)+'</p></a>').join('')+'</div>').join('');
+  $('msg').textContent=hit.length?'':(tools.length?'No tools match "'+q+'".':'No tools yet.');
+}
+fetch('tools.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(d=>{tools=Array.isArray(d.tools)?d.tools:[];show()})
+  .catch(()=>{$('msg').textContent='The list of tools could not be loaded. Try reloading the page.'});
+$('q').addEventListener('input',show);
+}
+</script>
+</body>
+</html>
