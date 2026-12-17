@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chatbot weekly report</title>
-<meta name="description" content="Upload or paste the weekly chatbot CSV, or a grid from the weekly bot stats script, to check it, chart agent requests and connections, and export a PDF report.">
+<meta name="description" content="Upload or paste the weekly chatbot CSV, or a grid from the bot stats export, to check it, chart agent requests and connections, and export a PDF report.">
 <meta name="tool:category" content="Chatbot">
 <meta name="tool:order" content="1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <div id="drop">
     <div class="grow">
       <h3>Upload the weekly chatbot CSV</h3>
-      <p class="hint">Takes the weekly chatbot CSV, or any of the three grids from the weekly bot stats script (weekly headline, split by bot identity, or day by day), saved as CSV or copied from SSMS with headers. The data is read in your browser only. Nothing is uploaded or stored.</p>
+      <p class="hint">Takes the weekly chatbot CSV, or any of the three grids from the bot stats export (weekly headline, split by bot identity, or day by day), saved as CSV or copied from SSMS with headers. The data is read in your browser only. Nothing is uploaded or stored.</p>
     </div>
     <label class="btn primary" for="file">Choose CSV file</label>
     <input type="file" id="file" accept=".csv,text/csv">
@@ -124,7 +124,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 
     <section id="flowSec" hidden>
       <h2>Split by bot identity</h2>
-      <p class="sub">From the weekly bot stats script. Bot identities are ranked by conversations over the whole range, not named.</p>
+      <p class="sub">From the bot stats export. Bot identities are ranked by conversations over the whole range, not named.</p>
       <div class="periods" id="flows" style="margin-top:12px"></div>
     </section>
 
@@ -228,11 +228,11 @@ function parsePct(s){s=s.trim().replace('%',''); if(s==='')return ''; return /^\
 
 const norm=h=>h.trim().toLowerCase().replace(/%/g,'pct').replace(/[^a-z0-9]/g,'');
 const FORMATS=[
-  {id:'r2',name:'split by bot identity (script result 2)',test:k=>k.has('botflow'),
+  {id:'r2',name:'split by bot identity (grid 2)',test:k=>k.has('botflow'),
    cols:{week:'week',flow:'botflow',E:'botengagements',S:'escalations',pS:'escalationpct',C:'becamechat',pC:'becamechatpct'},req:['week','flow','E','S','C']},
-  {id:'r3',name:'day by day (script result 3)',test:k=>k.has('date')&&k.has('day'),
+  {id:'r3',name:'day by day (grid 3)',test:k=>k.has('date')&&k.has('day'),
    cols:{week:'week',date:'date',day:'day',E:'botengagements',S:'escalations',pS:'escalationpct',C:'becamechat',pC:'becamechatpct',fp:'firstbotrow60spct'},req:['date','E','S','C']},
-  {id:'r1',name:'weekly headline (script result 1)',test:k=>k.has('from')&&k.has('to')&&k.has('days'),
+  {id:'r1',name:'weekly headline (grid 1)',test:k=>k.has('from')&&k.has('to')&&k.has('days'),
    cols:{week:'week',ws:'from',we:'to',days:'days',E:'botengagements',S:'agentescalationrequests',pS:'escalationpct',C:'escalationsbecamechat',pC:'becamechatpct',N:'escalationswithoutchat',pN:'withoutchatpct',pD:'didnotescalatepct',pX:'chatspctofallbotengagements',fp:'firstbotrow60spct',direct:'directlivechatsnobot',inc:'followupwindowincomplete'},req:['ws','we','days','E','S','C']},
   {id:'csv',name:'weekly chatbot CSV',test:k=>k.has('site')&&k.has('weekstart'),
    cols:{site:'site',ws:'weekstart',we:'weekend',E:'botengagements',S:'agentescalationrequests',pS:'agentescalationrequestpct',C:'escalationsbecamechat',pC:'escalationsbecamechatpct',N:'escalationswithoutchat',bot:'botinuse',fp:'firstbotrowunder60spct',direct:'agentengagementswithoutbot',inc:'followupwindowincomplete'},req:['site','ws','we','E','S','C','N','pS','pC']}
@@ -247,7 +247,7 @@ function validate(text){
   if(rows.length<2){errs.push('No data rows found. Paste or upload the header row and the data rows.');return {errs,warns}}
   const head=rows[0].map(h=>h.trim()), keys=head.map(norm), kset=new Set(keys);
   const F=FORMATS.find(f=>f.test(kset));
-  if(!F){errs.push('The columns weren\'t recognised. Use the weekly chatbot CSV, or one of the three grids from the weekly bot stats script (weekly headline, split by bot identity, or day by day), with the header row included and the column names unchanged.');return {errs,warns}}
+  if(!F){errs.push('The columns weren\'t recognised. Use the weekly chatbot CSV, or one of the three grids from the bot stats export (weekly headline, split by bot identity, or day by day), with the header row included and the column names unchanged.');return {errs,warns}}
   const idx={}, orig={};
   for(const [k,c] of Object.entries(F.cols)){const i=keys.indexOf(c);if(i>=0){idx[k]=i;orig[k]=head[i]}}
   const miss=F.req.filter(k=>!(k in idx)).map(k=>F.cols[k]);
@@ -326,7 +326,7 @@ function validate(text){
   if(F.id==='r3') weeks.forEach(w=>{if(w.nDays<7)warns.push('The week starting '+w.ws+' has '+w.nDays+' day'+(w.nDays===1?'':'s')+' of data, not 7. Days with no bot conversations don\'t appear in this grid.')});
   if(excelDates) warns.push('Some dates were in dd/mm/yyyy form, probably after saving in Excel. They were read as day/month/year.');
   if(nulls) warns.push(nulls+' blank or NULL count'+(nulls===1?' was':'s were')+' read as 0.');
-  if(inc) warns.push('Follow-up Window Incomplete is '+inc+': some escalations\' 24-hour follow-up wasn\'t over when the script ran, so their chats may be missing. Run it again later.');
+  if(inc) warns.push('Follow-up Window Incomplete is '+inc+': some escalations\' 24-hour follow-up wasn\'t over when the data was exported, so their chats may be missing. Run it again later.');
   if(weeks.some(w=>w.E===0)) warns.push('Some weeks have no bot conversations. Their percentages are left blank.');
   let flows=null;
   if(flowRows.length){const m=new Map();flowRows.forEach(f=>{if(!m.has(f.l))m.set(f.l,{l:f.l,E:0,S:0,C:0,first:f.ws,last:f.ws});const g=m.get(f.l);g.E+=f.E;g.S+=f.S;g.C+=f.C;if(f.ws<g.first)g.first=f.ws;if(f.ws>g.last)g.last=f.ws});

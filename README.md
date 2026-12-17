@@ -55,7 +55,7 @@ Then open http://localhost:8766. Opening `index.html` straight from disk won't l
 
 ## The chatbot weekly report
 
-`tools/chatbot-report/index.html` is a copy of the Claude artifact "Chatbot weekly report". The master lives in the vee24_data workspace at `use-cases/bot-comparison/weekly-report-20261211/csv-report-page/index.html`. This copy differs in three places: the description and category tags, and the "All tools" link. When the master changes, copy it here again and reapply those lines.
+`tools/chatbot-report/index.html` is a copy of a master page kept outside this repo. This copy differs in its description and category tags, the "All tools" link, and generic wording for the source of the data grids ("bot stats export"). When the master changes, copy it here again and reapply those changes.
 
 Outside Claude, the PDF and template CSV download straight to the browser, so anyone with the link can export.
 
